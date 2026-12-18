@@ -1,7 +1,61 @@
 # MemoryOfMemoryIndex
 
-**Status: written and tested only on a random tiny model (the plumbing). It has not run on Qwen yet. There are no
-results here yet.**
+## Results: the first run (Dec 18 2026, `runs/20261218-070900`)
+
+Qwen3-1.7B, float32, RTX 3060, 14.4 minutes. 128 endpoints, 12 histories each, 4,000 held-out-split journeys.
+
+**The gate passes.** Written word states are read: the last word is in the top 10 for 91% of written walks (94% as
+plain text, 0% with blank slots). Written walks also name the *first* item 16% of the time, against under 1% for
+text. Noise between batch sizes is about 5·10⁻⁸ JS, a millionth of the effects below.
+
+**The earlier walk matters.** Same last spot, different earlier walk, compared with stepping the last spot to a
+neighbouring word (95% intervals over endpoints):
+
+| question | history / neighbour step |
+| --- | --- |
+| what is the last item | 1.39× [1.17, 1.68] |
+| what comes next | 2.48× [1.67, 4.04] |
+| what is the path about | 3.89× [2.92, 5.40] |
+
+Even for "the last item", where the address is fixed, where you came from moves the answer more than a step to a
+neighbouring word does.
+
+**Order matters, but less than content.** Reversing the earlier walk changes the answer 0.31× (about), 0.32×
+(next), 0.73× (last item) as much as walking through other words.
+
+**The question decides how far back it looks.** Replace one slot with a far word (JS by how far back it is, 0 = last
+spot):
+
+| lag | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| last item | 0.42 | 0.27 | 0.22 | 0.15 | 0.10 | 0.06 |
+| about | 0.15 | 0.13 | 0.12 | 0.12 | 0.12 | 0.11 |
+| next | 0.048 | 0.040 | 0.036 | 0.035 | 0.034 | 0.032 |
+
+"Last item" fades with distance, like a recency window. "About" and "next" weigh the whole walk almost equally.
+
+**The history is predictive, the label is almost as good as the vector.** Held-out R² of the answer state (journeys
+whose last word never appeared in training):
+
+| | A label | B vector | C + last move | D whole walk | D, someone else's history |
+| --- | --- | --- | --- | --- | --- |
+| last item | 0.32 | 0.37 | 0.46 | **0.63** | −0.20 |
+| about | 0.24 | 0.27 | 0.34 | **0.60** | −0.36 |
+| next | 0.27 | 0.31 | 0.38 | **0.63** | −0.31 |
+
+The whole walk explains about twice the variance the current vector does, and a swapped history makes it worse than
+the mean, so the predictor really uses the history. B over A is small: in this frame, the projection gap (gap 1)
+is small and the memory gap (gap 2) is large. (The JS of these linear predictions is close to the mean's, because a
+linear fit gives blurred distributions; R² is the honest measure here.)
+
+**Not established:** latent distance vs answer distance across random pairs gave Spearman ≈ 0, but random pairs of
+words are almost all about equally far apart, so that test had no range. It needs pairs chosen across distances.
+The last slot's own state (blocks 14, 21, 27) moves with history 0.2–0.5× a neighbour step; it is the same for all
+three questions because the slots come before the question.
+
+## Status
+
+Written by Claude (Opus 5.5); the run above is on the real weights. Plumbing tests run on a random tiny model.
 
 ```
 python3.13 -m pip install -r requirements.txt
