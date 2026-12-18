@@ -1,0 +1,9 @@
+[end] same last spot, different earlier walk: the answer moves 1.39x as much as stepping the last spot to a neighbouring word [1.17, 1.68].
+[end] reversing the earlier walk changes the answer 0.73x as much as walking through other words.
+[end] held-out prediction error (JS): label 0.637, vector 0.634, whole walk 0.553, whole walk with someone else's history 0.643.
+[about] same last spot, different earlier walk: the answer moves 3.89x as much as stepping the last spot to a neighbouring word [2.92, 5.40].
+[about] reversing the earlier walk changes the answer 0.31x as much as walking through other words.
+[about] held-out prediction error (JS): label 0.152, vector 0.152, whole walk 0.139, whole walk with someone else's history 0.156.
+[next] same last spot, different earlier walk: the answer moves 2.48x as much as stepping the last spot to a neighbouring word [1.67, 4.04].
+[next] reversing the earlier walk changes the answer 0.32x as much as walking through other words.
+[next] held-out prediction error (JS): label 0.0614, vector 0.0613, whole walk 0.0566, whole walk with someone else's history 0.0629.
